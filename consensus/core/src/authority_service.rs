@@ -33,8 +33,8 @@ use crate::{
     dag_state::DagState,
     error::{ConsensusError, ConsensusResult},
     network::{
-        BlockRequestStream, BlockStream, ExtendedSerializedBlock, NodeId, ObserverBlockStream,
-        ObserverNetworkService, ValidatorNetworkService,
+        BlockStream, ExtendedSerializedBlock, NodeId, ObserverBlockStream, ObserverNetworkService,
+        ValidatorNetworkService,
     },
     round_tracker::RoundTracker,
     stake_aggregator::{QuorumThreshold, StakeAggregator},
@@ -647,7 +647,7 @@ impl<C: CoreThreadDispatcher> ObserverNetworkService for AuthorityService<C> {
     async fn handle_stream_blocks(
         &self,
         _peer: NodeId,
-        _request_stream: BlockRequestStream,
+        _highest_round_per_authority: Vec<u64>,
     ) -> ConsensusResult<ObserverBlockStream> {
         // TODO: Implement observer block streaming
         todo!("Observer block streaming not yet implemented")
@@ -998,8 +998,8 @@ mod tests {
     impl ObserverNetworkClient for FakeNetworkClient {
         async fn stream_blocks(
             &self,
-            _peer: crate::network::NodeId,
-            _request_stream: crate::network::BlockRequestStream,
+            _peer: crate::network::PeerId,
+            _highest_round_per_authority: Vec<u64>,
             _timeout: Duration,
         ) -> ConsensusResult<crate::network::ObserverBlockStream> {
             unimplemented!("Observer not supported")
@@ -1007,7 +1007,7 @@ mod tests {
 
         async fn fetch_blocks(
             &self,
-            _peer: crate::network::NodeId,
+            _peer: crate::network::PeerId,
             _block_refs: Vec<BlockRef>,
             _timeout: Duration,
         ) -> ConsensusResult<Vec<Bytes>> {
@@ -1016,7 +1016,7 @@ mod tests {
 
         async fn fetch_commits(
             &self,
-            _peer: crate::network::NodeId,
+            _peer: crate::network::PeerId,
             _commit_range: CommitRange,
             _timeout: Duration,
         ) -> ConsensusResult<(Vec<Bytes>, Vec<Bytes>)> {

@@ -61,11 +61,11 @@ where
                     )
                     .await
             }
-            PeerId::Observer(node_id) => {
+            peer @ PeerId::Observer(_) => {
                 let client = self.observer_client.as_ref().ok_or_else(|| {
                     ConsensusError::NetworkConfig("Observer client not available".to_string())
                 })?;
-                client.fetch_blocks(node_id, block_refs, timeout).await
+                client.fetch_blocks(peer, block_refs, timeout).await
             }
         }
     }
@@ -118,11 +118,11 @@ where
                 })?;
                 client.fetch_commits(authority, commit_range, timeout).await
             }
-            PeerId::Observer(node_id) => {
+            peer @ PeerId::Observer(_) => {
                 let client = self.observer_client.as_ref().ok_or_else(|| {
                     ConsensusError::NetworkConfig("Observer client not available".to_string())
                 })?;
-                client.fetch_commits(node_id, commit_range, timeout).await
+                client.fetch_commits(peer, commit_range, timeout).await
             }
         }
     }
@@ -150,11 +150,11 @@ where
                     )
                     .await
             }
-            PeerId::Observer(node_id) => {
+            peer @ PeerId::Observer(_) => {
                 let client = self.observer_client.as_ref().ok_or_else(|| {
                     ConsensusError::NetworkConfig("Observer client not available".to_string())
                 })?;
-                client.fetch_blocks(node_id, block_refs, timeout).await
+                client.fetch_blocks(peer, block_refs, timeout).await
             }
         }
     }
